@@ -1,58 +1,294 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API de gestion de stock
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST développée avec **Laravel 13** et **SQLite** pour gérer les stocks de plusieurs magasins.
 
-## About Laravel
+## 1. Présentation du projet
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Cette API permet de gérer les stocks par magasin, de suivre les entrées et sorties d'articles et de conserver un historique détaillé des opérations.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Elle prend en charge trois opérations principales :
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Approvisionnement** : ajout d'une quantité d'articles au stock d'un magasin.
+- **Vente** : retrait d'une quantité du stock par un vendeur autorisé.
+- **Transfert** : déplacement d'une quantité d'articles d'un magasin vers un autre.
 
-## Learning Laravel
+L'API intègre également la consultation des stocks, le suivi des mouvements et la gestion des seuils d'alerte.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 2. Technologies utilisées
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.5
+- Laravel 13
+- SQLite
+- Laravel Sanctum (installé pour une éventuelle authentification)
+- PHPUnit
+- EchoAPI pour les tests des endpoints HTTP
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 3. Fonctionnalités
 
-## Agentic Development
+### Gestion des magasins
+- Enregistrement des magasins.
+- Association des vendeurs et des stocks aux magasins.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Gestion des vendeurs
+- Association d'un vendeur à un magasin.
+- Vérification de l'appartenance du vendeur au magasin lors d'une vente.
+- Gestion du statut actif ou inactif.
+
+### Gestion des articles
+- Identification des articles par SKU.
+- Gestion du nom, de la description et du prix.
+
+### Gestion des stocks
+- Suivi des quantités par magasin et par article.
+- Consultation paginée des stocks.
+- Filtrage par magasin, article et niveau de stock.
+
+### Gestion des opérations
+- Approvisionnement.
+- Vente.
+- Transfert entre magasins.
+- Conservation de l'historique des opérations et des mouvements.
+
+### Gestion des seuils d'alerte
+- Définition d'un seuil minimal par article et par magasin.
+- Identification des stocks faibles.
+
+### Fiabilité et cohérence
+- Transactions pour garantir la cohérence des opérations.
+- Vérification de la disponibilité du stock avant une vente ou un transfert.
+- Protection contre les ventes et transferts simultanés entraînant un stock négatif.
+- Historique des mouvements conservé en base de données.
+
+## 4. Installation du projet
+
+### Prérequis
+
+- PHP 8.4 ou supérieur
+- Composer
+- SQLite
+- Git
+
+### Cloner le dépôt
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone URL_DU_DEPOT
+cd gestion-de-stock
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Installer les dépendances
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Configurer l'environnement
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Configurer ensuite la connexion SQLite dans le fichier `.env` :
 
-## Security Vulnerabilities
+```env
+DB_CONNECTION=sqlite
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Créer le fichier de base de données si nécessaire :
 
-## License
+```bash
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Exécuter les migrations et les seeders
+
+```bash
+php artisan migrate --seed
+```
+
+### Démarrer le serveur
+
+```bash
+php artisan serve
+```
+
+L'API est alors accessible à l'adresse :
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+## 5. Endpoints de l'API
+
+Toutes les routes métier utilisent le préfixe `/api/v1`.
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| POST | `/stock-operations/supply` | Approvisionner un stock |
+| POST | `/stock-operations/sale` | Enregistrer une vente |
+| POST | `/stock-operations/transfer` | Transférer du stock |
+| GET | `/stocks` | Consulter les stocks |
+| GET | `/stocks/low` | Consulter les stocks faibles |
+| GET | `/stock-movements` | Consulter l'historique des mouvements |
+| PUT | `/stock-thresholds` | Définir ou modifier un seuil d'alerte |
+
+## 6. Exemples de requêtes
+
+Les exemples suivants utilisent l'URL de base :
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+### Approvisionnement
+
+`POST /stock-operations/supply`
+
+```json
+{
+    "store_id": 1,
+    "article_id": 1,
+    "quantity": 50,
+    "reason": "Réapprovisionnement initial"
+}
+```
+
+### Vente
+
+`POST /stock-operations/sale`
+
+```json
+{
+    "store_id": 1,
+    "article_id": 1,
+    "seller_id": 1,
+    "quantity": 5,
+    "reason": "Vente au comptoir"
+}
+```
+
+### Transfert
+
+`POST /stock-operations/transfer`
+
+```json
+{
+    "source_store_id": 1,
+    "destination_store_id": 2,
+    "article_id": 1,
+    "quantity": 10,
+    "reason": "Rééquilibrage des stocks"
+}
+```
+
+### Consultation des stocks
+
+`GET /stocks`
+
+Exemple avec filtres :
+
+```text
+/stocks?store_id=1&status=low&per_page=10
+```
+
+### Consultation des stocks faibles
+
+`GET /stocks/low`
+
+Exemple :
+
+```text
+/stocks/low?store_id=1
+```
+
+### Consultation des mouvements
+
+`GET /stock-movements`
+
+Exemple :
+
+```text
+/stock-movements?store_id=1&article_id=1&type=out
+```
+
+### Définition d'un seuil d'alerte
+
+`PUT /stock-thresholds`
+
+```json
+{
+    "store_id": 1,
+    "article_id": 1,
+    "threshold": 10
+}
+```
+
+## 7. Tests
+
+Pour exécuter l'ensemble des tests :
+
+```bash
+php artisan test
+```
+
+Les tests couvrent notamment :
+
+- Les opérations d'approvisionnement, de vente et de transfert.
+- Les règles métier et les validations.
+- La gestion des seuils d'alerte.
+- Les filtres et la pagination.
+- Les endpoints HTTP.
+- Les scénarios de concurrence.
+
+## 8. Collection API
+
+Une collection de requêtes HTTP est disponible pour tester les endpoints avec **EchoAPI**.
+
+La collection contient les requêtes d'approvisionnement, de vente, de transfert, de consultation des stocks, de consultation des mouvements et de gestion des seuils.
+
+L'URL de base utilisée pour les tests locaux est :
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+## 9. Structure du projet
+
+Les principaux dossiers concernés par la logique métier sont :
+
+```text
+app/
+├── Enums/
+├── Http/
+│   ├── Controllers/
+│   └── Requests/
+├── Models/
+└── Services/
+
+database/
+├── factories/
+├── migrations/
+└── seeders/
+
+routes/
+└── api.php
+
+tests/
+├── Concurrency/
+└── Feature/
+```
+
+## 10. Règles métier importantes
+
+- Un stock est propre à un magasin et à un article.
+- Un vendeur ne peut effectuer une vente que dans son propre magasin.
+- Un vendeur inactif ne peut pas effectuer de vente.
+- Une vente ou un transfert ne peut pas dépasser le stock disponible.
+- Un transfert génère deux mouvements : une sortie dans le magasin source et une entrée dans le magasin destinataire.
+- Chaque mouvement conserve la quantité déplacée et le stock restant après l'opération.
+- Les quantités des mouvements doivent être strictement positives.
+- Les opérations sont exécutées dans des transactions afin de préserver la cohérence des données.
+
+---
+
+**Projet réalisé dans le cadre d'un exercice de conception et de développement d'une API REST de gestion de stock.**
