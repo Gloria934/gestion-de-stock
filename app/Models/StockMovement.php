@@ -5,12 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Enums\StockMovementType;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class StockMovement extends Model
 {
     /**
      * Les attributs pouvant être remplis en masse.
      */
+    use HasFactory;
+    
     protected $fillable = [
         'operation_id',
         'store_id',

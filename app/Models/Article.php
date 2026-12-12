@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Article extends Model
 {
     /**
      * Les attributs pouvant être remplis en masse.
      */
+    use HasFactory;
+    
     protected $fillable = [
         'sku',
         'name',

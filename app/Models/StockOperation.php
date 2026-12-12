@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Enums\StockOperationType;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class StockOperation extends Model
 {
-    use HasUuids;
+    use HasFactory, HasUuids;
 
     /**
      * La clé primaire est un UUID et non un entier auto-incrémenté.
