@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Article;
 use App\Enums\StockMovementType;
 use App\Enums\StockOperationType;
 use App\Models\Seller;
@@ -235,5 +236,68 @@ class StockOperationService
         }, attempts: 5);
 
     }
+
+
+    /**
+     * Définit ou modifie le seuil d'alerte d'un article dans un magasin.
+     */
+    public function setLowStockThreshold(
+        int $storeId,
+        int $articleId,
+        int $threshold
+    ): Stock {
+        if ($threshold < 0) {
+            throw new InvalidArgumentException(
+                'Le seuil de stock faible doit être positif ou nul.'
+            );
+        }
+
+        return DB::transaction(function () use (
+            $storeId,
+            $articleId,
+            $threshold
+        ) {
+            $stock = Stock::firstOrCreate(
+                [
+                    'store_id' => $storeId,
+                    'article_id' => $articleId,
+                ],
+                [
+                    'quantity' => 0,
+                    'low_stock_threshold' => 0,
+                ]
+            );
+
+            $stock->update([
+                'low_stock_threshold' => $threshold,
+            ]);
+
+            return $stock->fresh();
+        }, attempts: 5);
+    }
+
+
+
+    /**
+     * Récupère les stocks inférieurs à leur seuil d'alerte.
+     *
+     * Si un identifiant de magasin est fourni,
+     * seuls les stocks de ce magasin sont retournés.
+     */
+    public function getLowStocks(?int $storeId = null)
+    {
+        return Stock::query()
+            ->with(['store', 'article'])
+            ->lowStock()
+            ->when(
+                $storeId !== null,
+                fn ($query) => $query->where('store_id', $storeId)
+            )
+            ->orderBy('store_id')
+            ->orderBy('article_id')
+            ->get();
+    }
+
+
 }
 

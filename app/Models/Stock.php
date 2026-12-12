@@ -1,18 +1,15 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 
 class Stock extends Model
 {
-    /**
-     * Les attributs pouvant être remplis en masse.
-     */
     use HasFactory;
-    
+
     protected $fillable = [
         'store_id',
         'article_id',
@@ -29,6 +26,26 @@ class Stock extends Model
             'quantity' => 'integer',
             'low_stock_threshold' => 'integer',
         ];
+    }
+
+    /**
+     * Vérifie si le stock est inférieur à son seuil d'alerte.
+     */
+    public function isLowStock(): bool
+    {
+        return $this->quantity < $this->low_stock_threshold;
+    }
+
+    /**
+     * Filtre les stocks dont la quantité est inférieure au seuil.
+     */
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->whereColumn(
+            'quantity',
+            '<',
+            'low_stock_threshold'
+        );
     }
 
     /**
