@@ -62,7 +62,7 @@ class StockOperationService
             ]);
 
             return $operation;
-        });
+        }, attempts: 5);
     }
 
     //implémentation de la méthode de vente
@@ -138,7 +138,7 @@ class StockOperationService
             ]);
 
             return $operation;
-        });
+        }, attempts: 5);
     }
 
     // Implémentation de la méthode de transfert
@@ -232,7 +232,7 @@ class StockOperationService
             ]);
 
             return $operation;
-        });
+        }, attempts: 5);
 
     }
 }
