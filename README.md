@@ -289,6 +289,30 @@ tests/
 - Les quantités des mouvements doivent être strictement positives.
 - Les opérations sont exécutées dans des transactions afin de préserver la cohérence des données.
 
+## Mes choix
+
+Plusieurs décisions de conception ont été prises pour garantir la cohérence des données et faciliter la maintenance de l'API.
+
+- **Architecture en couches :** séparation des modèles, Form Requests, contrôleurs et services. Les contrôleurs gèrent les requêtes HTTP tandis que les services centralisent les règles métier.
+- **Transactions de base de données :** les opérations d'approvisionnement, de vente et de transfert sont exécutées dans des transactions afin d'éviter les mises à jour partielles.
+- **Gestion de la concurrence :** utilisation de transactions SQLite en mode `IMMEDIATE` et de décréments conditionnels pour éviter les ventes ou transferts dépassant le stock disponible.
+- **Traçabilité :** chaque opération possède un identifiant UUID et génère un ou plusieurs mouvements permettant de conserver l'historique des entrées et sorties.
+- **Transfert entre magasins :** un transfert est représenté par une seule opération et deux mouvements : une sortie du magasin source et une entrée dans le magasin destinataire.
+- **Seuils d'alerte individualisés :** chaque association magasin/article possède son propre seuil de stock faible.
+- **Prix :** les prix des articles sont stockés en unités monétaires minimales (centimes USD) pour éviter les imprécisions liées aux nombres décimaux.
+
+
+## Limites
+
+Certaines fonctionnalités n'ont pas été intégrées dans cette première version :
+
+- **Authentification et autorisations :** Laravel Sanctum est installé, mais les routes métier ne sont pas encore protégées par une authentification. Une gestion des rôles et permissions des vendeurs et administrateurs reste à développer.
+- **Consultation des opérations :** le service de consultation des opérations existe, mais son endpoint HTTP `GET /stock-operations` n'est pas encore exposé.
+- **Notifications :** les stocks faibles peuvent être consultés via l'API, mais aucun système de notification automatique n'est mis en place.
+- **Base de données :** le projet utilise SQLite. Pour un déploiement en production avec plusieurs utilisateurs simultanés, une étude et des adaptations seraient nécessaires pour utiliser un SGBD comme PostgreSQL ou MySQL.
+- **Déploiement :** l'API est conçue pour fonctionner en environnement local ; son déploiement sur un serveur de production n'a pas été réalisé.
+
+Avec davantage de temps, les prochaines améliorations porteraient notamment sur l'authentification, la gestion des rôles, les notifications de stock faible, l'exposition de l'historique des opérations et le déploiement en production.
+
 ---
 
-**Projet réalisé dans le cadre d'un exercice de conception et de développement d'une API REST de gestion de stock.**
